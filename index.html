@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>KXT Mart — Snacks & Fruits</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===================== THEME TOKENS ===================== */
+:root{
+  --bg: #ffffff;
+  --layer: rgba(255,255,255,0.7);
+  --text: #1a1a1a;
+  --muted: #6b7280;
+  --primary: #ff6a3d;         /* snacks orange */
+  --primary-600:#ff4e1a;
+  --secondary:#22c55e;        /* fruits green  */
+  --ring: rgba(255,106,61,.35);
+  --card: #fff;
+  --shadow: 0 10px 30px rgba(0,0,0,.08);
+  --border:#ececec;
+}
+
+:root.dark{
+  --bg: #0f1115;
+  --layer: rgba(17,19,24,.55);
+  --text: #f3f4f6;
+  --muted: #9aa2b1;
+  --primary:#ff784b;
+  --primary-600:#ff5a26;
+  --secondary:#34d399;
+  --ring: rgba(255,120,75,.28);
+  --card: #141822;
+  --shadow: 0 14px 40px rgba(0,0,0,.35);
+  --border:#232737;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:Poppins, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1200px 600px at 120% -10%, rgba(255,106,61,.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 120%, rgba(52,211,153,.10), transparent 60%),
+    var(--bg);
+  transition: background-color .3s ease, color .3s ease;
+}
+
+/* ===================== LAYOUT ===================== */
+.container{max-width:1100px;margin:auto;padding:24px}
+.nav{
+  position:sticky; top:0; z-index:50;
+  backdrop-filter: saturate(180%) blur(12px);
+  background: linear-gradient( to bottom, var(--layer), transparent);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);text-decoration:none}
+.brand .logo{
+  width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+  background: conic-gradient(from 210deg, var(--primary),var(--secondary));
+  color:#fff;box-shadow:var(--shadow);
+}
+.actions{display:flex;align-items:center;gap:10px}
+.iconbtn{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+  border:1px solid var(--border); background:var(--card); color:var(--text);
+  box-shadow:var(--shadow); cursor:pointer; transition:transform .12s ease, border-color .2s;
+}
+.iconbtn:hover{transform:translateY(-1px);border-color:var(--primary)}
+.badge{
+  min-width:18px;height:18px;border-radius:9px;background:var(--primary);color:#fff;
+  font-size:11px;display:grid;place-items:center;padding:0 4px;margin-left:4px
+}
+.theme-toggle{padding:8px 10px}
+.link{color:var(--primary);text-decoration:none}
+.hidden{display:none !important}
+
+/* ===================== HERO ===================== */
+.hero{
+  position:relative; overflow:hidden;
+  border-radius:24px; padding:28px 22px; margin:18px 24px;
+  background: linear-gradient(135deg, rgba(255,106,61,.14), rgba(34,197,94,.14));
+  border:1px solid var(--border);
+}
+.hero-inner{display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:center}
+@media(max-width:800px){.hero-inner{grid-template-columns:1fr}}
+.h-title{font-size:clamp(24px,3.6vw,38px);line-height:1.1;margin:0 0 8px}
+.h-sub{color:var(--muted);margin:0 0 16px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{
+  padding:12px 18px;border:none;border-radius:14px;cursor:pointer;font-weight:700;
+  transition:transform .12s ease, box-shadow .2s ease, background .2s ease;
+}
+.btn.primary{background:var(--primary);color:#fff;box-shadow: 0 6px 18px var(--ring)}
+.btn.primary:hover{transform:translateY(-1px);background:var(--primary-600)}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.hero-art{
+  position:relative; height:220px; border-radius:20px; overflow:hidden;
+  background: radial-gradient(650px 220px at 70% 120%, rgba(255,255,255,.08), transparent 60%);
+  border:1px dashed var(--border);
+}
+.fruit{
+  position:absolute;font-size:56px;filter:drop-shadow(0 10px 10px rgba(0,0,0,.12));
+  animation: float 5s ease-in-out infinite;
+}
+.f1{top:24px; left:22px; animation-delay:.1s}
+.f2{top:80px; right:28px; animation-delay:.6s}
+.f3{bottom:10px; left:42%; transform:translateX(-50%); animation-delay:1s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* ===================== GRID / CARDS ===================== */
+.controls{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:22px 24px}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+.search input{border:none;outline:none;background:transparent;color:var(--text);width:100%}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:0 24px 24px}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+
+.card{
+  background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden;
+  box-shadow:var(--shadow); display:flex; flex-direction:column; transition:transform .12s ease;
+}
+.card:hover{transform:translateY(-2px)}
+.thumb{aspect-ratio: 4/3; display:grid; place-items:center; font-size:56px; background:
+  radial-gradient(60% 80% at 50% 0%, rgba(255,255,255,.18), transparent 40%),
+  linear-gradient(145deg, rgba(255,106,61,.08), rgba(34,197,94,.08));
+}
+.card .title{font-weight:700;margin:12px 12px 6px}
+.price-line{display:flex;align-items:center;justify-content:space-between;color:var(--muted);margin:0 12px 10px}
+.tag{font-size:11px;color:#fff;background:linear-gradient(135deg,var(--primary),var(--secondary));padding:4px 8px;border-radius:999px}
+.qtyrow{display:flex;align-items:center;gap:8px;padding:12px}
+.qtybtn{
+  width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--card);cursor:pointer
+}
+.add{margin:0 12px 14px}
+.add .btn{width:100%}
+
+/* ===================== CART / CHECKOUT ===================== */
+.page-title{display:flex;align-items:center;gap:10px;margin:22px 24px 8px}
+.cart-wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;padding:0 24px 24px}
+@media(max-width:900px){.cart-wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+.panel-header{padding:14px 16px;border-bottom:1px solid var(--border);font-weight:700}
+.line{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px dashed var(--border)}
+.line:last-child{border-bottom:none}
+.line .thumb-mini{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg, rgba(255,106,61,.18), rgba(52,211,153,.18))}
+.line .meta{flex:1}
+.counter{display:flex;align-items:center;gap:8px}
+.counter button{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:var(--card);cursor:pointer}
+.remove{background:none;border:none;color:#ef4444;cursor:pointer}
+.total{padding:16px;display:grid;gap:10px}
+.total .row{display:flex;justify-content:space-between;color:var(--muted)}
+.total .grand{font-weight:700;color:var(--text)}
+.checkout-btn{padding:14px 16px}
+
+/* ===================== FORMS ===================== */
+.form{display:grid;gap:12px;padding:16px}
+.form .group{display:grid;gap:6px}
+.input{
+  padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text)
+}
+label{font-size:13px;color:var(--muted)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:650px){.grid-2{grid-template-columns:1fr}}
+
+/* ===================== MODALS / TOAST ===================== */
+.modal{
+  position:fixed; inset:0; display:grid; place-items:center; background:rgba(0,0,0,.28);
+  opacity:0; pointer-events:none; transition:.18s ease; z-index:60;
+}
+.modal.open{opacity:1; pointer-events:all}
+.modal-card{width:min(520px, 92vw); background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)}
+.close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted)}
+.toast{
+  position:fixed; right:16px; bottom:16px; padding:10px 14px; border-radius:12px;
+  background:var(--primary); color:#fff; box-shadow:var(--shadow); transform:translateY(20px); opacity:0; transition:.18s;
+}
+.toast.show{transform:translateY(0); opacity:1}
+
+/* ===================== FOOTER ===================== */
+.footer{padding:24px;text-align:center;color:var(--muted);border-top:1px solid var(--border);margin-top:12px}
+</style>
+</head>
+<body>
+  <!-- ===================== NAV ===================== -->
+  <div class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#/home" aria-label="KXT Mart Home">
+        <span class="logo">🥭</span>
+        <span>KXT <span style="color:var(--primary)">Mart</span></span>
+      </a>
+      <div class="actions">
+        <button id="themeBtn" class="iconbtn theme-toggle" aria-label="Toggle theme">🌙</button>
+        <button id="authBtn" class="iconbtn" aria-label="Login or account">
+          <span id="authName">Login</span>
+        </button>
+        <button id="cartBtn" class="iconbtn" aria-label="Open cart" onclick="router.go('#/cart')">
+          🛒 <span class="badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== APP ROOT ===================== -->
+  <main id="app"></main>
+
+  <!-- ===================== AUTH MODAL ===================== -->
+  <div id="authModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong id="authTitle">Welcome to KXT Mart</strong>
+        <button class="close" onclick="auth.close()">✕</button>
+      </div>
+      <div class="form" id="authForm">
+        <!-- dynamic -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST ===================== -->
+  <div id="toast" class="toast">Added to cart</div>
+
+  <footer class="footer">© 2025 KXT Mart — Made with ❤️ by KXT</footer>
+
+<script>
+/* ===========================================================
+   STATE + UTILITIES
+=========================================================== */
+const store = {
+  products: [
+    {id:'appl', name:'Kashmir Apples', price:120, unit:'/kg', emoji:'🍏', image:'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=400&h=300&fit=crop', tag:'Fruit'},
+    {id:'bana', name:'Yelakki Banana', price:60, unit:'/dozen', emoji:'🍌', image:'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400&h=300&fit=crop', tag:'Fruit'},
+    {id:'mngo', name:'Alphonso Mango', price:220, unit:'/kg', emoji:'🥭', image:'https://images.unsplash.com/photo-1553279768-865429fa0078?w=400&h=300&fit=crop', tag:'Fruit'},
+    {id:'grps', name:'Seedless Grapes', price:140, unit:'/kg', emoji:'🍇', image:'https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=400&h=300&fit=crop', tag:'Fruit'},
+    {id:'chip', name:'Masala Chips', price:50, unit:'/pack', emoji:'🥔', image:'https://images.unsplash.com/photo-1621939514649-280e2ee25f60?w=400&h=300&fit=crop', tag:'Snack'},
+    {id:'cook', name:'Chocolate Cookies', price:80, unit:'/pack', emoji:'🍫', image:'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=400&h=300&fit=crop', tag:'Snack'},
+    {id:'mixn', name:'Dry Fruit Mix', price:180, unit:'/box', emoji:'🌰', image:'https://images.unsplash.com/photo-1511027643875-5968916b5dad?w=400&h=300&fit=crop', tag:'Snack'},
+    {id:'juce', name:'Fresh Orange Juice', price:99, unit:'/500ml', emoji:'🍊', image:'https://images.unsplash.com/photo-1613478223719-2ab7cfd380f3?w=400&h=300&fit=crop', tag:'Drink'},
+    {id:'pnpl', name:'Pineapple', price:90, unit:'/pc', emoji:'🍍', image:'https://images.unsplash.com/photo-1550258987-190a2d41a8ba?w=400&h=300&fit=crop', tag:'Fruit'},
+    {id:'staw', name:'Strawberries', price:200, unit:'/box', emoji:'🍓', image:'https://images.unsplash.com/photo-1601004890684-d8cbf643f5f2?w=400&h=300&fit=crop', tag:'Fruit'},
+    {id:'nach', name:'Cheesy Nachos', price:95, unit:'/pack', emoji:'🧀', image:'https://images.unsplash.com/photo-1621958443248-2c23ead72f22?w=400&h=300&fit=crop', tag:'Snack'},
+    {id:'brwn', name:'Brownie Bites', price:110, unit:'/box', emoji:'🍫', image:'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400&h=300&fit=crop', tag:'Snack'},
+  ],
+  cart: JSON.parse(localStorage.getItem('am_cart')||'{}'),
+  user: JSON.parse(localStorage.getItem('am_user')||'null'),
+  theme: localStorage.getItem('am_theme')|| (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+};
+const rs = n => `₹${n.toFixed(0)}`;
+const toast = {
+  el: document.getElementById('toast'),
+  show(msg='Done!'){ this.el.textContent=msg; this.el.classList.add('show'); setTimeout(()=>this.el.classList.remove('show'),1200); }
+};
+const save = () => {
+  localStorage.setItem('am_cart', JSON.stringify(store.cart));
+  localStorage.setItem('am_user', JSON.stringify(store.user));
+};
+const emit = (name, detail={}) => window.dispatchEvent(new CustomEvent(name,{detail}));
+
+/* ===========================================================
+   THEME
+=========================================================== */
+function applyTheme(){
+  document.documentElement.classList.toggle('dark', store.theme==='dark');
+  document.getElementById('themeBtn').textContent = store.theme==='dark' ? '☀️' : '🌙';
+}
+document.getElementById('themeBtn').onclick = ()=>{
+  store.theme = store.theme==='dark' ? 'light' : 'dark';
+  localStorage.setItem('am_theme', store.theme);
+  applyTheme();
+};
+applyTheme();
+
+/* ===========================================================
+   AUTH
+=========================================================== */
+const auth = {
+  modal: document.getElementById('authModal'),
+  open(){ this.modal.classList.add('open'); this.render(); },
+  close(){ this.modal.classList.remove('open'); },
+  render(){
+    const el = document.getElementById('authForm');
+    if(store.user){
+      el.innerHTML = `
+        <p style="margin:0">Logged in as <strong>${store.user.name}</strong> (${store.user.email})</p>
+        <div style="display:flex; gap:12px; margin-top:12px">
+          <button class="btn ghost" onclick="auth.close()">Close</button>
+          <button class="btn primary" onclick="auth.logout()">Logout</button>
+        </div>`;
+    } else {
+      el.innerHTML = `
+        <div class="tabs" style="display:flex; gap:8px">
+          <button id="tabLogin" class="btn ghost">Login</button>
+          <button id="tabReg" class="btn primary">Register</button>
+        </div>
+        <div id="authViews"></div>`;
+      const views = document.getElementById('authViews');
+      const loginUI = () => views.innerHTML = `
+        <div class="form">
+          <div class="group"><label>Email</label><input id="l-email" class="input" type="email" placeholder="you@example.com" required></div>
+          <div class="group"><label>Password</label><input id="l-pass" class="input" type="password" placeholder="••••••••" required></div>
+          <button class="btn primary" onclick="auth.login()">Login</button>
+        </div>`;
+      const regUI = () => views.innerHTML = `
+        <div class="form">
+          <div class="group"><label>Name</label><input id="r-name" class="input" placeholder="KXT" required></div>
+          <div class="group"><label>Email</label><input id="r-email" class="input" type="email" placeholder="you@example.com" required></div>
+          <div class="group"><label>Password</label><input id="r-pass" class="input" type="password" placeholder="min 6 chars" required></div>
+          <button class="btn primary" onclick="auth.register()">Create account</button>
+        </div>`;
+      // init as Register (faster first-time)
+      regUI();
+      document.getElementById('tabLogin').onclick = loginUI;
+      document.getElementById('tabReg').onclick = regUI;
+    }
+  },
+  register(){
+    const name = document.getElementById('r-name').value.trim();
+    const email= document.getElementById('r-email').value.trim().toLowerCase();
+    const pass = document.getElementById('r-pass').value;
+    if(!name || !email || pass.length<6){ toast.show('Fill all fields (pass≥6) ❗'); return; }
+    store.user = {name,email,pass};
+    save();
+    this.updateButton();
+    this.close();
+    toast.show('Account created ✔️');
+    emit('auth:change');
+  },
+  login(){
+    const email= (document.getElementById('l-email').value||'').trim().toLowerCase();
+    const pass = document.getElementById('l-pass').value;
+    const u = JSON.parse(localStorage.getItem('am_user')||'null');
+    if(u && u.email===email && u.pass===pass){
+      store.user = u;
+      this.updateButton();
+      this.close();
+      toast.show('Welcome back 👋');
+      emit('auth:change');
+    } else {
+      toast.show('Invalid credentials ❗');
+    }
+  },
+  logout(){
+    store.user = null; save(); this.updateButton(); this.close(); emit('auth:change');
+    toast.show('Logged out');
+  },
+  updateButton(){
+    const el = document.getElementById('authName');
+    el.textContent = store.user ? store.user.name.split(' ')[0] : 'Login';
+  }
+};
+document.getElementById('authBtn').onclick = ()=> auth.open();
+auth.updateButton();
+
+/* ===========================================================
+   CART
+=========================================================== */
+const cart = {
+  add(id, qty=1){
+    store.cart[id] = (store.cart[id]||0) + qty;
+    save(); this.updateBadge(); toast.show('Added to cart 🛒');
+    emit('cart:change');
+  },
+  remove(id){ delete store.cart[id]; save(); this.updateBadge(); emit('cart:change'); },
+  setQty(id, qty){
+    if(qty<=0) this.remove(id); else { store.cart[id]=qty; save(); emit('cart:change'); }
+    this.updateBadge();
+  },
+  count(){ return Object.values(store.cart).reduce((a,b)=>a+b,0); },
+  updateBadge(){ document.getElementById('cartCount').textContent = this.count(); },
+  items(){
+    return Object.entries(store.cart).map(([id,qty])=>{
+      const p = store.products.find(x=>x.id===id);
+      return {...p, qty, subtotal: p.price*qty};
+    });
+  },
+  totals(){
+    const items = this.items();
+    const sub = items.reduce((s,x)=>s+x.subtotal,0);
+    const gst = sub * 0.05;
+    const del = sub>499 ? 0 : 40;
+    const grand = Math.round(sub + gst + del);
+    return {sub,gst,del,grand};
+  },
+  clear(){ store.cart={}; save(); this.updateBadge(); emit('cart:change'); }
+};
+cart.updateBadge();
+
+/* ===========================================================
+   ROUTER (hash based)
+=========================================================== */
+const app = document.getElementById('app');
+const router = {
+  routes: {},
+  register(path, render){ this.routes[path]=render; },
+  go(path){ location.hash = path; },
+  start(){
+    const onRoute = ()=>{
+      const h = location.hash || '#/home';
+      const [path, query] = h.split('?');
+      (this.routes[path]||this.routes['#/404'])(Object.fromEntries(new URLSearchParams(query||'')));
+      window.scrollTo({top:0, behavior:'smooth'});
+    };
+    window.addEventListener('hashchange', onRoute);
+    onRoute();
+  }
+};
+
+/* ===========================================================
+   VIEWS
+=========================================================== */
+function viewHome(){
+  app.innerHTML = `
+    <section class="hero">
+      <div class="hero-inner container">
+        <div>
+          <h1 class="h-title">Fresh Fruits & Tasty Snacks, <span style="color:var(--primary)">delivered fast.</span></h1>
+          <p class="h-sub">Be healthy, be happy! Daily-picked fruits 🍎 and chef‑approved snacks 🍪. Free delivery on orders over ₹499.</p>
+          <div class="hero-cta">
+            <button class="btn primary" onclick="document.getElementById('q').focus()">Shop Now</button>
+            <a class="btn ghost" href="#/cart">View Cart</a>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="fruit f1">🍉</div>
+          <div class="fruit f2">🍪</div>
+          <div class="fruit f3">🍍</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="search" style="flex:1">
+        <span>🔎</span>
+        <input id="q" placeholder="Search snacks, fruits..." />
+      </div>
+      <div style="display:flex; gap:8px">
+        <button class="iconbtn" data-filter="All">All</button>
+        <button class="iconbtn" data-filter="Fruit">Fruits</button>
+        <button class="iconbtn" data-filter="Snack">Snacks</button>
+        <button class="iconbtn" data-filter="Drink">Drinks</button>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <section class="features">
+      <div class="grid">
+        <div class="card">
+          <h3>10 minute grocery now</h3>
+          <p>Get your order delivered to your doorstep at the earliest from FreshCart pickup stores near you.</p>
+        </div>
+        <div class="card">
+          <h3>Best Prices & Offers</h3>
+          <p>Cheaper prices than your local supermarket, great cashback offers to top it off. Get best prices & offers.</p>
+        </div>
+        <div class="card">
+          <h3>Wide Assortment</h3>
+          <p>Choose from 5000+ products across food, personal care, household, bakery, veg and non-veg & other categories.</p>
+        </div>
+        <div class="card">
+          <h3>Easy Returns</h3>
+          <p>Not satisfied with a product? Return it at the doorstep & get a refund within hours. No questions asked policy.</p>
+        </div>
+      </div>
+    </section>
+  `;
+  const grid = document.getElementById('grid');
+
+  const draw = (list)=>{
+    grid.innerHTML = list.map(p=>`
+      <div class="card">
+        <div class="thumb" aria-label="${p.name}">${p.emoji}</div>
+        <div class="title">${p.name}</div>
+        <div class="price-line">
+          <span>${rs(p.price)} <span style="color:var(--muted)">${p.unit}</span></span>
+          <span class="tag">${p.tag}</span>
+        </div>
+        <div class="add"><button class="btn primary" onclick="cart.add('${p.id}',1)">Add to cart</button></div>
+      </div>`).join('');
+  }
+  draw(store.products);
+
+  // filtering & search
+  let filter = 'All';
+  const q = document.getElementById('q');
+  q.addEventListener('input', ()=>{
+    const text = q.value.toLowerCase();
+    const list = store.products.filter(p =>
+      (filter==='All' || p.tag===filter) &&
+      (p.name.toLowerCase().includes(text) || p.tag.toLowerCase().includes(text))
+    );
+    draw(list);
+  });
+  document.querySelectorAll('[data-filter]').forEach(btn=>{
+    btn.onclick = ()=>{
+      filter = btn.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach(b=>b.style.borderColor='var(--border)');
+      btn.style.borderColor = 'var(--primary)';
+      q.dispatchEvent(new Event('input'));
+    }
+  });
+}
+
+function viewCart(){
+  const items = cart.items();
+  app.innerHTML = `
+    <h2 class="page-title container">🛒 Your Cart</h2>
+    <div class="cart-wrap">
+      <div class="panel">
+        <div class="panel-header">Items (${items.length})</div>
+        <div id="cartLines">
+          ${items.length ? items.map(i=>`
+            <div class="line">
+              <div class="thumb-mini">${i.emoji}</div>
+              <div class="meta">
+                <div style="font-weight:700">${i.name}</div>
+                <div style="color:var(--muted)">${rs(i.price)} ${i.unit}</div>
+              </div>
+              <div class="counter">
+                <button aria-label="decrease" onclick="cart.setQty('${i.id}', ${i.qty-1})">−</button>
+                <strong>${i.qty}</strong>
+                <button aria-label="increase" onclick="cart.setQty('${i.id}', ${i.qty+1})">+</button>
+              </div>
+              <div style="width:90px;text-align:right;font-weight:700">${rs(i.subtotal)}</div>
+              <button class="remove" aria-label="remove" onclick="cart.remove('${i.id}')">Remove</button>
+            </div>`).join('') : `
+            <div class="line"><div>No items yet. <a class="link" href="#/home">Shop now</a></div></div>`}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">Summary</div>
+        <div class="total" id="summary"></div>
+        <div class="checkout-btn">
+          <button class="btn primary" ${items.length? '' : 'disabled'} onclick="router.go('#/checkout')">Proceed to Checkout</button>
+        </div>
+      </div>
+    </div>
+  `;
+  const drawSummary = ()=>{
+    const t = cart.totals();
+    // For JSX, wrap in a parent and use curly braces for expressions
+    document.getElementById('summary').innerHTML = `
+      <div>
+        <div class="row"><span>Subtotal</span><span>${t.sub.toLocaleString('en-IN', {style:'currency', currency:'INR', maximumFractionDigits:0})}</span></div>
+        <div class="row"><span>GST (5%)</span><span>${t.gst.toLocaleString('en-IN', {style:'currency', currency:'INR', maximumFractionDigits:0})}</span></div>
+        <div class="row"><span>Delivery</span><span>${t.del ? t.del.toLocaleString('en-IN', {style:'currency', currency:'INR', maximumFractionDigits:0}) : 'Free'}</span></div>
+        <div class="row grand"><span>Total</span><span>${t.grand.toLocaleString('en-IN', {style:'currency', currency:'INR', maximumFractionDigits:0})}</span></div>
+      </div>`;
+  };
+  drawSummary();
+
+  // live refresh on cart change
+  const sub = ()=>{ viewCart(); }
+  window.addEventListener('cart:change', sub, {once:true});
+}
+
+function viewCheckout(){
+  const items = cart.items();
+  if(items.length===0){ router.go('#/home'); toast.show('Cart is empty 🤔'); return; }
+  if(!store.user){ auth.open(); toast.show('Login to continue'); return; }
+
+  const t = cart.totals();
+  app.innerHTML = `
+    <h2 class="page-title container">🧾 Checkout</h2>
+    <div class="cart-wrap">
+      <div class="panel">
+        <div class="panel-header">Delivery Details</div>
+        <form id="chkForm" class="form">
+          <div class="group"><label>Full Name</label><input class="input" id="fName" value="${store.user?.name||''}" required></div>
+          <div class="grid-2">
+            <div class="group"><label>Phone</label><input class="input" id="fPhone" type="tel" placeholder="9XXXXXXXXX" required></div>
+            <div class="group"><label>Pincode</label><input class="input" id="fPin" type="text" placeholder="560001" required></div>
+          </div>
+          <div class="group"><label>Address</label><input class="input" id="fAddr" placeholder="House no, Street, Area" required></div>
+          <div class="grid-2">
+            <div class="group"><label>City</label><input class="input" id="fCity" required></div>
+            <div class="group"><label>State</label><input class="input" id="fState" required></div>
+          </div>
+          <div class="grid-2">
+            <div class="group"><label>Payment</label>
+              <select class="input" id="fPay">
+                <option value="COD">Cash on Delivery (COD)</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+              </select>
+            </div>
+            <div class="group"><label>Delivery Slot</label>
+              <select class="input" id="fSlot">
+                <option>Today 6–9 PM</option>
+                <option>Tomorrow 9–12 AM</option>
+                <option>Tomorrow 2–5 PM</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn primary" type="submit">Place Order • ${rs(t.grand)}</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">Order Summary (${items.length})</div>
+        <div>
+          {/* Wrap in a fragment or div for JSX */}
+          {items.map(i => (
+            <div className="line" key={i.id}>
+              <div className="thumb-mini">{i.emoji}</div>
+              <div className="meta">
+                <div style={{fontWeight:700}}>{i.name}</div>
+                <div style={{color:"var(--muted)"}}>{i.qty} × {rs(i.price)} {i.unit}</div>
+              </div>
+              <div style={{marginLeft:"auto", fontWeight:700}}>{rs(i.subtotal)}</div>
+            </div>
+          ))}
+        </div>
+        <div class="total">
+          <div class="row"><span>Subtotal</span><span>${rs(t.sub)}</span></div>
+          <div class="row"><span>GST (5%)</span><span>${rs(t.gst)}</span></div>
+          <div class="row"><span>Delivery</span><span>${t.del?rs(t.del):'Free'}</span></div>
+          <div class="row grand"><span>Total</span><span>${rs(t.grand)}</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('chkForm').onsubmit = (e)=>{
+    e.preventDefault();
+    // simple validation
+    const need = ['fName','fPhone','fPin','fAddr','fCity','fState'].every(id=>document.getElementById(id).value.trim().length>0);
+    if(!need){ toast.show('Please fill all details ❗'); return; }
+    const orderId = 'AM' + Math.floor(100000 + Math.random()*900000);
+    cart.clear();
+    app.innerHTML = `
+      <section class="hero container" style="text-align:center">
+        <div>
+          <h2 class="h-title">🎉 Order Confirmed!</h2>
+          <p class="h-sub">Thanks, ${store.user.name}. Your order <strong>${orderId}</strong> is scheduled for <strong>${document.getElementById('fSlot').value}</strong>.</p>
+          <div class="hero-cta" style="justify-content:center">
+            <a class="btn primary" href="#/home">Continue Shopping</a>
+            <a class="btn ghost" href="#/home">Go Home</a>
+          </div>
+        </div>
+      </section>`;
+    toast.show('Order placed ✔️');
+  }
+}
+
+function view404(){ app.innerHTML = `<div class="container"><h2>404</h2><p>Page not found. <a class="link" href="#/home">Go Home</a></p></div>` }
+
+/* ===========================================================
+   REGISTER ROUTES & INIT
+=========================================================== */
+router.register('#/home', viewHome);
+router.register('#/cart', viewCart);
+router.register('#/checkout', viewCheckout);
+router.register('#/404', view404);
+router.start();
+
+// reactive updates
+window.addEventListener('cart:change', ()=> {
+  if(location.hash==='#/cart'){ viewCart(); }
+});
+window.addEventListener('auth:change', ()=> {
+  if(location.hash==='#/checkout'){ viewCheckout(); }
+});
+</script>
+</body>
+</html>
